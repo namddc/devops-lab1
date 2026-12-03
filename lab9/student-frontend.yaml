@@ -59,7 +59,9 @@ spec:
               <button class="refresh" onclick="loadData()">Refresh Data</button>
             </div>
             <script>
-              const API_BASE = window.location.protocol + '//' + window.location.hostname + ':30000';
+              const API_BASE = window.location.hostname.includes('app.github.dev')
+                ? window.location.protocol + '//' + window.location.hostname.replace('-30081.', '-30000.')
+                : window.location.protocol + '//' + window.location.hostname + ':30000';
               async function loadData() {
                 document.getElementById('status').textContent = 'Loading...';
                 try {
