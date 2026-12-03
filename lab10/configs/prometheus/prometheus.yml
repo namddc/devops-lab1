@@ -1,0 +1,27 @@
+# ============================================================================
+#  prometheus.yml — Cấu hình scrape target cho Microservices Demo (Lab 10)
+#  Sinh viên: NGUYỄN VĂN NAM - DTC235180129
+# ============================================================================
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: 'user-service'
+    metrics_path: '/actuator/prometheus'
+    static_configs:
+      - targets: ['user-service:18001']
+
+  - job_name: 'catalog-service'
+    metrics_path: '/actuator/prometheus'
+    static_configs:
+      - targets: ['catalog-service:18002']
+
+  - job_name: 'api-gateway'
+    metrics_path: '/actuator/prometheus'
+    static_configs:
+      - targets: ['api-gateway:18000']
+
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']

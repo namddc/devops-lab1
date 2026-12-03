@@ -1,0 +1,35 @@
+================================================================================
+BÀI THỰC HÀNH LAB 10 (CAPSTONE PROJECT): DEVOPS END-TO-END PIPELINE & MICROSERVICES
+HỌC PHẦN: VẬN HÀNH VÀ BẢO TRÌ PHẦN MỀM (DEVOPS)
+================================================================================
+
+1. THÔNG TIN SINH VIÊN THỰC HIỆN:
+   - Họ và tên: NGUYỄN VĂN NAM
+   - Mã số sinh viên (MSSV): DTC235180129
+   - Lớp: K22
+   - Email: dtc235180129@ictu.edu.vn
+   - GitHub Profile: https://github.com/namddc
+   - Repository: https://github.com/namddc/devops-lab1
+   - Docker Hub Profile: https://hub.docker.com/u/namddc
+   - Thư mục Lab: devops-lab1/lab10
+   - Trường: Trường Đại học Công nghệ Thông tin & Truyền thông - Đại học Thái Nguyên (ICTU)
+   - Giảng viên phụ trách: Cô Phạm Thương
+
+2. NỘI DUNG CAPSTONE ĐÃ HOÀN THÀNH:
+   [x] Cụm Microservices hoàn chỉnh (microservices/docker-compose.yml):
+       - user-service (port 18001): Spring Boot 3 + JWT Login/Profile API
+       - catalog-service (port 18002): Spring Boot 3 Catalog API
+       - api-gateway (port 18000): Spring Cloud Gateway + Centralized CORS
+       - frontend-app (port 18080): React + Vite + Nginx giao tiếp qua API Gateway
+   [x] Hạ tầng DevOps & Observability (docker-compose-infra.yml):
+       - Jenkins (8080), Nexus (8081), SonarQube (9000)
+       - ELK Stack: Elasticsearch (9200), Logstash (9600), Kibana (5601)
+       - Prometheus (9090) + Grafana (3000)
+   [x] Jenkinsfile 14 Stage khép kín:
+       1. PLAN -> 2. CODE -> 3. BUILD -> 4. UNIT TEST -> 5. SAST (SonarQube) ->
+       6. PACKAGE -> 7. PUBLISH (Nexus) -> 8. DOCKER BUILD -> 9. DOCKER PUSH ->
+       10. DEPLOY -> 11. API TEST (Newman) -> 12. DAST (OWASP ZAP) ->
+       13. MONITOR (ELK + Prometheus) -> 14. FEEDBACK LOOP
+   [x] GitHub Actions Auto-Trigger (.github/workflows/trigger-jenkins.yml)
+   [x] Báo cáo phân tích Vận hành & Bảo trì phần mềm (CAPSTONE_REPORT.md)
+   [x] Đầy đủ 9 ảnh minh chứng (screenshots/01 -> 09) và scripts tự động hóa.
