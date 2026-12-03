@@ -1,0 +1,82 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: student-api
+  labels:
+    app: student-api
+    lab: devops-lab9
+    student: nguyen-van-nam
+    mssv: DTC235180129
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: student-api
+  template:
+    metadata:
+      labels:
+        app: student-api
+        lab: devops-lab9
+    spec:
+      containers:
+      - name: api
+        image: node:18-alpine
+        command: ["node", "-e"]
+        args:
+        - |
+          const http = require('http');
+          const os = require('os');
+          const students = [
+            {id:"DTC235180129", name:"Nguyen Van Nam", grade:"K22 - ICTU"},
+            {id:"SV001", name:"Nguyen Van A", grade:"K20"},
+            {id:"SV002", name:"Tran Thi B", grade:"K20"},
+            {id:"SV003", name:"Le Van C", grade:"K21"}
+          ];
+          const server = http.createServer((req, res) => {
+            res.setHeader('Access-Control-Allow-Origin', '*');
+            res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
+            res.setHeader('Content-Type', 'application/json');
+            if (req.url === '/api/students') {
+              return res.end(JSON.stringify({
+                success: true,
+                pod: os.hostname(),
+                data: students
+              }));
+            }
+            if (req.url === '/api/health') {
+              return res.end(JSON.stringify({
+                status: 'OK',
+                service: 'student-api',
+                pod: os.hostname()
+              }));
+            }
+            res.writeHead(404);
+            res.end(JSON.stringify({error: 'Not found'}));
+          });
+          server.listen(3000, () => console.log('Student API running on :3000'));
+        ports:
+        - containerPort: 3000
+        resources:
+          requests:
+            memory: "64Mi"
+            cpu: "100m"
+          limits:
+            memory: "128Mi"
+            cpu: "200m"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: api-svc
+  labels:
+    app: student-api
+    lab: devops-lab9
+spec:
+  selector:
+    app: student-api
+  ports:
+  - protocol: TCP
+    port: 3000
+    targetPort: 3000
+    nodePort: 30000
+  type: NodePort

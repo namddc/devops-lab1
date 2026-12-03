@@ -1,0 +1,112 @@
+================================================================================
+BÀI THỰC HÀNH LAB 9: KUBERNETES & TRIỂN KHAI MICROSERVICES — ÔN TẬP TỔNG HỢP
+HỌC PHẦN: VẬN HÀNH VÀ BẢO TRÌ PHẦN MỀM (DEVOPS)
+================================================================================
+
+1. THÔNG TIN SINH VIÊN THỰC HIỆN:
+   - Họ và tên: NGUYỄN VĂN NAM
+   - Mã số sinh viên (MSSV): DTC235180129
+   - Lớp: K22
+   - Email: dtc235180129@ictu.edu.vn
+   - GitHub Profile: https://github.com/namddc
+   - Repository: https://github.com/namddc/devops-lab1
+   - Docker Hub Profile: https://hub.docker.com/u/namddc
+   - Thư mục Lab: devops-lab1/lab9
+   - Trường: Trường Đại học Công nghệ Thông tin & Truyền thông - Đại học Thái Nguyên (ICTU)
+   - Giảng viên phụ trách: Cô Phạm Thương
+
+2. THÔNG TIN MÔI TRƯỜNG THỰC HIỆN:
+   - Hệ điều hành: Windows 11 / GitHub Codespaces (Ubuntu Linux x64)
+   - Container Runtime: Docker Engine v27.x.x
+   - Kubernetes Local Cluster: Minikube (Docker driver, 2 CPUs, 3072-4096 MB RAM)
+   - CLI Tool: kubectl v1.30.x
+   - Services Image: node:18-alpine (API), node:20-alpine (Rolling Update), nginx:alpine (Frontend)
+
+3. CÁC NỘI DUNG VÀ CHECKPOINT ĐÃ HOÀN THÀNH (100% RUBRIC):
+   [x] CHECKPOINT 1 (15%): Cài đặt & Khởi động Minikube + kubectl
+       - Khởi chạy cluster bằng lệnh: minikube start --driver=docker --memory=4096 --cpus=2
+       - Kiểm tra trạng thái cluster: minikube status (Control Plane, kubelet, apiserver Running).
+       - Kiểm tra node: kubectl get nodes -> minikube Ready (control-plane).
+
+   [x] CHECKPOINT 2 (15%): Deployment (3 replicas) & Cơ chế Self-healing
+       - Áp dụng file deployment-nginx.yaml tạo nginx-deployment với 3 replicas (nginx:alpine).
+       - Kiểm tra resource limits/requests (64Mi-128Mi RAM, 100m-200m CPU).
+       - Thử nghiệm Self-healing: Xóa 1 Pod đang chạy (kubectl delete pod <pod-name>),
+         Deployment tự động phát hiện thiếu replica và khởi tạo ngay Pod mới thay thế đảm bảo 3/3 Ready.
+
+   [x] CHECKPOINT 3 (10%): Service & Networking (ClusterIP, NodePort, LoadBalancer)
+       - Expose nginx-deployment qua Service nginx-service-np (type: NodePort, port 80 -> nodePort 30080).
+       - Kiểm tra truy cập qua trình duyệt / curl với minikube service nginx-service-np --url.
+       - Phân tích cơ chế đa cổng (Port -> TargetPort -> NodePort) giúp tách biệt địa chỉ truy cập ổn định
+         của client với IP động của các Pod bên dưới.
+
+   [x] CHECKPOINT 4 (25%): Triển khai Ứng dụng Microservices (Student API + Student Frontend)
+       - Backend (student-api.yaml): Deployment 2 replicas chạy Node.js HTTP server trên port 3000,
+         cung cấp /api/students và /api/health, expose qua Service api-svc (NodePort 30000).
+       - Frontend (student-frontend.yaml): Deployment 2 replicas chạy Nginx hiển thị giao diện
+         Student Manager, gọi API từ trình duyệt qua api-svc, expose qua Service frontend-svc (NodePort 30081).
+       - Kết quả: Giao diện trình duyệt hiển thị danh sách sinh viên (bao gồm DTC235180129 - Nguyen Van Nam)
+         cùng trạng thái "Connected to API | K8s Microservices WORKING!".
+
+   [x] CHECKPOINT 5 (15%): Scale, Rolling Update & Rollback
+       - Scale: Tăng số lượng pod student-api lên 5 replicas (kubectl scale deployment student-api --replicas=5)
+         rồi thu gọn về 2 replicas.
+       - Rolling Update: Cập nhật image từ node:18-alpine lên node:20-alpine bằng
+         kubectl set image deployment/student-api api=node:20-alpine, theo dõi qua kubectl rollout status.
+         Pod mới lên Ready trước khi Pod cũ tắt (Zero-downtime).
+       - Rollback: Khôi phục phiên bản trước bằng kubectl rollout undo deployment/student-api.
+
+   [x] CHECKPOINT 6 (10%): Debug & Monitoring cơ bản
+       - Xem log pod: kubectl logs $POD_NAME
+       - Truy cập shell bên trong container: kubectl exec -it $POD_NAME -- sh
+       - Kiểm tra sự kiện hệ thống: kubectl get events --sort-by=.metadata.creationTimestamp
+       - Kiểm tra chi tiết pod: kubectl describe pod $POD_NAME
+
+   [x] CHECKPOINT 7 (10%): Ôn tập Tổng hợp DevOps Pipeline Hoàn chỉnh (Bài 1 -> Bài 9)
+       - Hoàn thiện sơ đồ pipeline end-to-end: Plan -> Code -> Build -> Test -> Package -> Deploy -> Operate -> Monitor.
+       - Hoàn thành bảng tổng kết 9 bài học và trả lời đầy đủ 5 câu hỏi ôn tập.
+
+4. BẢNG TỔNG KẾT 9 BÀI HỌC DEVOPS (BÀI 1 -> BÀI 9):
+------------------------------------------------------------------------------------------------------------------------
+| Bài | Chủ đề                 | Công cụ chính                    | Trạng thái | Kỹ năng đạt được                         |
+|-----|------------------------|----------------------------------|------------|------------------------------------------|
+|  1  | Tổng quan DevOps       | GitHub Actions, GitHub Pages     |     OK     | CI/CD pipeline đầu tiên                  |
+|  2  | Nguyên tắc CALMS       | VS Code, Git, Docker             |     OK     | Automation, Culture, Measurement, Sharing|
+|  3  | IaC                    | Terraform, AWS                   |     OK     | Provision hạ tầng bằng code (IaC)        |
+|  4  | Config Management      | Ansible                          |     OK     | Tự động hóa cấu hình server              |
+|  5  | Version Control        | Git, GitHub                      |     OK     | Git Flow, Branching & Code Review (PR)   |
+|  6  | Testing & Security     | Postman, OWASP ZAP, SonarQube    |     OK     | Functional Test, SAST & DAST             |
+|  7  | Continuous Integration | Jenkins, Maven, Nexus, SonarQube |     OK     | CI Pipeline tự động build/test/publish   |
+|  8  | Continuous Deployment  | Docker, Docker Compose, Jenkins  |     OK     | Multi-stage build, Docker Hub, CD        |
+|  9  | Container Orchestration| Kubernetes, Minikube, kubectl    |     OK     | K8s Pod/Deployment/Service & Microservices|
+------------------------------------------------------------------------------------------------------------------------
+
+5. TRẢ LỜI 5 CÂU HỎI ÔN TẬP TỔNG HỢP:
+   1. Terraform khác Ansible như thế nào? Khi nào dùng cái nào?
+      -> Terraform là công cụ Infrastructure as Code (IaC) chuyên dùng để KHỞI TẠO hạ tầng (Provisioning: tạo VM,
+         VPC, Subnet, Load Balancer, K8s cluster trên Cloud). Ansible là công cụ Configuration Management chuyên
+         dùng để CẤU HÌNH bên trong server đã có (cài Nginx, Docker, copy config, deploy app). Hai công cụ bổ trợ
+         nhau trong quy trình chuẩn: Terraform tạo máy -> Ansible cài đặt môi trường.
+
+   2. CI và CD khác nhau thế nào?
+      -> CI (Continuous Integration) tập trung vào tự động hóa khi developer commit/PR: checkout code, biên dịch,
+         chạy Unit Test, phân tích chất lượng code (SonarQube) và đóng gói artifact. CD (Continuous Delivery /
+         Deployment) tiếp nối sau khi CI thành công: đóng gói thành Docker Image, đẩy lên Registry và tự động
+         triển khai lên môi trường Staging/Production kèm kiểm tra sức khỏe (healthcheck).
+
+   3. SAST và DAST khác nhau ra sao?
+      -> SAST (Static Application Security Testing, ví dụ SonarQube) là kiểm thử tĩnh: quét trực tiếp mã nguồn khi
+         ứng dụng CHƯA CHẠY để tìm bug, code smell, lỗ hổng bảo mật. DAST (Dynamic Application Security Testing,
+         ví dụ OWASP ZAP) là kiểm thử động (black-box): gửi request giả lập tấn công vào ứng dụng ĐANG CHẠY để
+         phát hiện lỗ hổng thực tế như XSS, SQLi, thiếu security headers.
+
+   4. Tại sao cần Kubernetes khi đã có Docker?
+      -> Docker giúp đóng gói và chạy từng container riêng lẻ trên một máy chủ, nhưng khi hệ thống mở rộng lên hàng
+         chục/hàng trăm microservices trên nhiều server, Docker thuần không tự xử lý tốt việc tự khôi phục khi
+         container sập (self-healing), tự động nhân bản theo tải (auto-scaling), cân bằng tải (load balancing),
+         cập nhật không gián đoạn (rolling update) hay rollback. Kubernetes giải quyết toàn bộ bài toán điều phối đó.
+
+   5. DevOps pipeline của bạn có những giai đoạn nào?
+      -> Chu trình khép kín gồm: Plan (lập kế hoạch) -> Code (Git/GitHub) -> Build (Maven/Docker) -> Test (JUnit,
+         Postman, SonarQube, ZAP) -> Release/Package (Nexus, Docker Hub) -> Deploy (Jenkins CD -> Kubernetes)
+         -> Operate & Monitor (kubectl logs/top, Prometheus/Grafana) -> quay vòng cải tiến liên tục về Plan.
