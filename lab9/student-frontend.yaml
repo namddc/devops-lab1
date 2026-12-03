@@ -24,6 +24,20 @@ spec:
         command: ["sh", "-c"]
         args:
         - |
+          cat > /etc/nginx/conf.d/default.conf << 'NGINXEOF'
+          server {
+              listen 80;
+              location / {
+                  root /usr/share/nginx/html;
+                  index index.html;
+              }
+              location /api/ {
+                  proxy_pass http://api-svc:3000;
+                  proxy_set_header Host $host;
+                  proxy_set_header X-Real-IP $remote_addr;
+              }
+          }
+          NGINXEOF
           cat > /usr/share/nginx/html/index.html << 'HTMLEOF'
           <!DOCTYPE html>
           <html lang="vi">
@@ -59,13 +73,10 @@ spec:
               <button class="refresh" onclick="loadData()">Refresh Data</button>
             </div>
             <script>
-              const API_BASE = window.location.hostname.includes('app.github.dev')
-                ? window.location.protocol + '//' + window.location.hostname.replace('-30081.', '-30000.')
-                : window.location.protocol + '//' + window.location.hostname + ':30000';
               async function loadData() {
                 document.getElementById('status').textContent = 'Loading...';
                 try {
-                  const res = await fetch(API_BASE + '/api/students');
+                  const res = await fetch('/api/students');
                   const d = await res.json();
                   document.getElementById('students').querySelector('tbody').innerHTML =
                     d.data.map(s => `<tr><td>${s.id}</td><td>${s.name}</td><td>${s.grade}</td></tr>`).join('');
